@@ -375,4 +375,317 @@ export default function App() {
               [2, 'cipher', 'Этап 2: Шифр'],
               [3, 'key', 'Этап 3: Ключ'],
             ].map(([n, exp, label]) => (
-              <button key={n} style={{ ...miniBtn, borderColor: slots[n] ? '#2e7d32' : '#5a3d28'
+              <button key={n} style={{ ...miniBtn, borderColor: slots[n] ? '#2e7d32' : '#5a3d28' }} onClick={() => assignSlot(n, exp)}>
+                {slots[n] ? `✅ ${label}` : label}
+              </button>
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '16px' }}>
+            <span>Код (4-7-2):</span>
+            {dials.map((val, idx) => (
+              <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <button style={miniBtn} onClick={() => spinDial(idx, -1)}>-</button>
+                <strong>{val}</strong>
+                <button style={miniBtn} onClick={() => spinDial(idx, 1)}>+</button>
+              </div>
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button style={{ ...btnStyle, opacity: boardReady ? 1 : 0.5 }} disabled={!boardReady} onClick={() => goTo('4.6A')}>
+              К главному сундуку →
+            </button>
+            <button style={miniBtn} onClick={() => setShowBoard(false)}>Назад к видео</button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div style={{ background: '#000', borderRadius: '8px', overflow: 'hidden', marginBottom: '20px', textAlign: 'center', minHeight: '380px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+            {videoError ? (
+              <div style={{ color: '#fff', padding: '24px' }}>
+                <p>Файл не найден: <code>{getVideoSrc()}</code></p>
+                <button style={miniBtn} onClick={() => setVideoError(false)}>Повторить</button>
+              </div>
+            ) : (
+              <video
+                ref={videoRef}
+                key={currentNode}
+                controls
+                autoPlay
+                playsInline
+                onError={() => setVideoError(true)}
+                style={{ width: '100%', maxHeight: '480px', objectFit: 'contain' }}
+              >
+                <source src={getVideoSrc()} type="video/mp4" />
+              </video>
+            )}
+          </div>
+
+          <div style={{ background: '#fff', padding: '20px', borderRadius: '8px', border: '1px solid #dcd6cd' }}>
+            {isCh34 ? (
+              <div>
+                <h3>{scene.title}</h3>
+                <p>{scene.prompt}</p>
+                {getSceneChoices().map((ch, i) => (
+                  <button
+                    key={i}
+                    style={btnStyle}
+                    onClick={() => {
+                      if (ch.action === 'board') setShowBoard(true);
+                      else goTo(ch.next, ch.clue ? { [`clue${ch.clue[0].toUpperCase()}${ch.clue.slice(1)}`]: true } : {});
+                    }}
+                  >
+                    {ch.label}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <>
+                {currentNode === 'ch1_01_bedroom_prologue' && (
+                  <div>
+                    <h3>Глава 1: Пропажа Золотой Косточки</h3>
+                    <p>Ночью из спальни исчезла любимая золотая косточка! Эмилька выходит во двор и видит подозрительные заросли кактусов. Как их осмотреть?</p>
+                    <button style={btnStyle} onClick={() => goTo('ch1_03_cacti_search', { hasCactusFur: true })}>Аккуратно осмотреть пинцетом</button>
+                    <button style={btnStyle} onClick={() => goTo('ch1_03b_cacti_pain', { hasCactusFur: true })}>Полезть напролом сквозь колючки!</button>
+                  </div>
+                )}
+
+                {currentNode === 'ch1_03_cacti_search' && (
+                  <div>
+                    <h3>Заросли кактусов</h3>
+                    <p>Эмилька аккуратно сняла с колючки клок рыжей шерсти. Куда отправимся дальше?</p>
+                    <button style={btnStyle} onClick={() => (flags.hasCookie ? goTo('ch1_05_pedro_with_cookie') : goTo('ch1_04_pedro_no_cookie'))}>Допросить попугая Педро</button>
+                    <button style={btnStyle} onClick={() => goTo('ch1_06_kitchen_search')}>Обыскать Летнюю кухню</button>
+                  </div>
+                )}
+
+                {currentNode === 'ch1_03b_cacti_pain' && (
+                  <div>
+                    <h3>Заросли кактусов (Ой-ой-ой!)</h3>
+                    <p>Колючки больно укололи нос, но улика (клок шерсти) всё равно добыта! Куда направимся теперь?</p>
+                    <button style={btnStyle} onClick={() => (flags.hasCookie ? goTo('ch1_05_pedro_with_cookie') : goTo('ch1_04_pedro_no_cookie'))}>Допросить попугая Педро</button>
+                    <button style={btnStyle} onClick={() => goTo('ch1_06_kitchen_search')}>Обыскать Летнюю кухню</button>
+                  </div>
+                )}
+
+                {currentNode === 'ch1_04_pedro_sleeping' && (
+                  <div>
+                    <h3>Веранда: Попугай Педро</h3>
+                    <p>Педро крепко спит, спрятав голову под крыло. Сначала нужно найти улики во дворе!</p>
+                    <button style={btnStyle} onClick={() => goTo('ch1_03_cacti_search', { hasCactusFur: true })}>Аккуратно осмотреть кактусы</button>
+                    <button style={btnStyle} onClick={() => goTo('ch1_06_kitchen_search')}>Пойти на Летнюю кухню</button>
+                  </div>
+                )}
+
+                {currentNode === 'ch1_04_pedro_no_cookie' && (
+                  <div>
+                    <h3>Веранда: Попугай Педро</h3>
+                    <p>Педро всё видел, но бесплатно говорить отказывается: «Сначала принеси печеньку с летней кухни!»</p>
+                    <button style={btnStyle} onClick={() => goTo('ch1_06_kitchen_search')}>Отправиться на Летнюю кухню за печенькой</button>
+                  </div>
+                )}
+
+                {currentNode === 'ch1_06_kitchen_search' && (
+                  <div>
+                    <h3>Летняя кухня</h3>
+                    <p>Под столом найдена серая шерсть, а наверху на столе лежит заветная печенька для Педро. Как её достать?</p>
+                    <button style={btnStyle} onClick={() => goTo('ch1_07a_kitchen_tablecloth', { hasCookie: true, hasKitchenFur: true })}>Резко дёрнуть за край скатерти</button>
+                    <button style={btnStyle} onClick={() => goTo('ch1_07b_kitchen_ladder', { hasCookie: true, hasKitchenFur: true })}>Построить лесенку из подручных предметов</button>
+                    <button style={btnStyle} onClick={() => goTo('ch1_07c_kitchen_samoyed', { hasCookie: true, hasKitchenFur: true })}>Использовать спящего самоеда Элвиса как батут</button>
+                  </div>
+                )}
+
+                {(currentNode === 'ch1_07a_kitchen_tablecloth' || currentNode === 'ch1_07b_kitchen_ladder' || currentNode === 'ch1_07c_kitchen_samoyed') && (
+                  <div>
+                    <h3>Печенька добыта!</h3>
+                    <p>Отлично! Теперь у Эмильки есть угощение для несговорчивого свидетеля.</p>
+                    <button style={btnStyle} onClick={() => goTo('ch1_05_pedro_with_cookie')}>Отнести печеньку попугаю Педро</button>
+                  </div>
+                )}
+
+                {currentNode === 'ch1_05_pedro_with_cookie' && (
+                  <div>
+                    <h3>Веранда: Взятка для свидетеля</h3>
+                    <p>Эмилька передаёт печеньку Педро. Сейчас он расскажет всё, что видел ночью!</p>
+                    <button style={btnStyle} onClick={() => goTo('ch1_05_pedro_success')}>Выслушать показания Педро</button>
+                  </div>
+                )}
+
+                {currentNode === 'ch1_05_pedro_success' && (
+                  <div>
+                    <h3>Веранда: Наводка получена</h3>
+                    <p>Довольный Педро сдал похитителей: следы ведут прямо в Старый Сарай к волчице Хане и коту Барону!</p>
+                    <button style={btnStyle} onClick={() => goTo('ch1_08_barn_hanya')}>Идти в Старый Сарай</button>
+                  </div>
+                )}
+
+                {currentNode === 'ch1_08_barn_hanya' && (
+                  <div>
+                    <h3>Старый Сарай</h3>
+                    <p>Огромная Ханя держит лапу на золотой косточке, а рыжий кот Барон испуганно жмётся в углу. Как вернуть сокровище?</p>
+                    <button style={btnStyle} onClick={() => goTo('ch1_09a_barn_deal', { baronBetrayed: true })}>Заключить сделку: сдать Барона как организатора кражи</button>
+                    <button style={btnStyle} onClick={() => goTo('ch1_09b_barn_bluff', { baronBetrayed: false })}>Применить хитрость: отвлечь Ханю блефом про дыру в заборе</button>
+                  </div>
+                )}
+
+                {(currentNode === 'ch1_09a_barn_deal' || currentNode === 'ch1_09b_barn_bluff') && (
+                  <div>
+                    <h3>Старый Сарай: Косточка возвращена!</h3>
+                    <p>План сработал блестяще — золотая косточка снова у Принцессы Эмильки!</p>
+                    <button style={btnStyle} onClick={() => goTo('ch1_10_cliffhanger')}>Вернуться в дом (Финал Главы 1)</button>
+                  </div>
+                )}
+
+                {currentNode === 'ch1_10_cliffhanger' && (
+                  <div>
+                    <h3>Конец Главы 1</h3>
+                    <p>Казалось бы, дело раскрыто... Но утром со двора доносится страшный грохот перевёрнутого гриля!</p>
+                    <button style={btnStyle} onClick={() => goTo('ch2_01_living_room_start')}>Начать Главу 2: Дело о перевёрнутом гриле</button>
+                  </div>
+                )}
+
+                {currentNode === 'ch2_01_living_room_start' && (
+                  <div>
+                    <h3>Глава 2: Запертая гостиная</h3>
+                    <p>Во дворе произошло новое преступление, но дверь заперта! Как выбраться наружу?</p>
+                    <button style={btnStyle} onClick={() => goTo('ch2_02a_escape_window', { elvisOffended: false })}>Выпрыгнуть через открытую фрамугу окна</button>
+                    <button style={btnStyle} onClick={() => goTo('ch2_02b_escape_elvis', { elvisOffended: true })}>Громко залаять и разбудить спящего Элвиса</button>
+                    <button style={btnStyle} onClick={() => goTo('ch2_02c_escape_pedro', { elvisOffended: false })}>Попросить попугая Педро поднять тревогу</button>
+                  </div>
+                )}
+
+                {(currentNode === 'ch2_02a_escape_window' || currentNode === 'ch2_02b_escape_elvis' || currentNode === 'ch2_02c_escape_pedro') && (
+                  <div>
+                    <h3>Свобода!</h3>
+                    <p>Эмилька успешно выбралась из дома и спешит к месту происшествия у гриля.</p>
+                    <button style={btnStyle} onClick={() => goTo('ch2_03c_grill_yard_clues')}>Осмотреть место преступления у гриля</button>
+                  </div>
+                )}
+
+                {currentNode === 'ch2_03c_grill_yard_clues' && (
+                  <div>
+                    <h3>Место преступления у гриля</h3>
+                    <p>Улики собраны: резиновая пищалка и погрызенное берёзовое полено. Рядом сидит кот Барон — пора узнать, что он видел!</p>
+                    {flags.baronBetrayed ? (
+                      <button style={btnStyle} onClick={() => goTo('ch2_03a_baron_angry')}>Подойти к Барону (он помнит предательство в сарае!)</button>
+                    ) : (
+                      <button style={btnStyle} onClick={() => goTo('ch2_03b_baron_friendly')}>Подойти к Барону (он благодарен за спасение в сарае!)</button>
+                    )}
+                  </div>
+                )}
+
+                {(currentNode === 'ch2_03a_baron_angry' || currentNode === 'ch2_03b_baron_friendly') && (
+                  <div>
+                    <h3>Разговор с Бароном</h3>
+                    <p>После встречи с котом нужно проверить второго свидетеля на крыльце — самоеда Элвиса.</p>
+                    <button style={btnStyle} onClick={() => (flags.elvisOffended ? goTo('ch2_04a_elvis_offended') : goTo('ch2_04b_elvis_talkative'))}>Подойти к Элвису на крыльцо</button>
+                  </div>
+                )}
+
+                {(currentNode === 'ch2_04a_elvis_offended' || currentNode === 'ch2_04b_elvis_talkative') && (
+                  <div>
+                    <h3>Терраса: Самоед Элвис</h3>
+                    <p>Все следы ведут в густые кусты в глубине двора, где прячется огромный волчак Гриша!</p>
+                    <button style={btnStyle} onClick={() => goTo('ch2_05a_grisha_entry')}>Направиться к кустам Гриши</button>
+                  </div>
+                )}
+
+                {currentNode === 'ch2_05a_grisha_entry' && (
+                  <div>
+                    <h3>Заросли в саду: Подозреваемый найден</h3>
+                    <p>Гриша виновато прячется в кустах, а на его усах застрял кусочек мяса с гриля!</p>
+                    <button style={btnStyle} onClick={() => goTo('ch2_05_grisha_interrogation')}>Начать допрос Гриши</button>
+                  </div>
+                )}
+
+                {currentNode === 'ch2_05_grisha_interrogation' && (
+                  <div>
+                    <h3>Допрос Гриши: Шаг 1</h3>
+                    <p>Гриша делает вид, что ни при чём. С какой улики начнём допрос?</p>
+                    <button style={btnStyle} onClick={() => goTo('ch2_05c_grisha_step2_log')}>Предъявить погрызенное полено со следами его зубов</button>
+                    <button style={btnStyle} onClick={() => goTo('ch2_05b_grisha_step1_wrong')}>Пискнуть резиновой игрушкой-пищалкой</button>
+                  </div>
+                )}
+
+                {currentNode === 'ch2_05b_grisha_step1_wrong' && (
+                  <div>
+                    <h3>Допрос Гриши: Осечка!</h3>
+                    <p>Пищалка только рассмешила и отвлекла Гришу. Нужно предъявить настоящую улику!</p>
+                    <button style={btnStyle} onClick={() => goTo('ch2_05c_grisha_step2_log')}>Предъявить погрызенное полено</button>
+                  </div>
+                )}
+
+                {currentNode === 'ch2_05c_grisha_step2_log' && (
+                  <div>
+                    <h3>Допрос Гриши: Шаг 2</h3>
+                    <p>Увидев полено, Гриша занервничал! Как дожмём подозреваемого?</p>
+                    <button style={btnStyle} onClick={() => goTo('ch2_05d_grisha_step3_shantar')}>Указать на мясо на усах и пригрозить позвать Ханю!</button>
+                    <button style={btnStyle} onClick={() => goTo('ch2_05c_grisha_step2_wrong')}>Попробовать надавить жалостью без улик</button>
+                    <button style={btnStyle} onClick={() => goTo('ch2_05d_grisha_step3_wrong')}>Начать громко ругаться на него</button>
+                  </div>
+                )}
+
+                {(currentNode === 'ch2_05c_grisha_step2_wrong' || currentNode === 'ch2_05d_grisha_step3_wrong') && (
+                  <div>
+                    <h3>Допрос Гриши: Не сработало!</h3>
+                    <p>Гриша упрямо отворачивается. Единственный способ расколоть его — шантаж строгой Ханей!</p>
+                    <button style={btnStyle} onClick={() => goTo('ch2_05d_grisha_step3_shantar')}>Пригрозить рассказать всё Хане!</button>
+                  </div>
+                )}
+
+                {currentNode === 'ch2_05d_grisha_step3_shantar' && (
+                  <div>
+                    <h3>Чистосердечное признание!</h3>
+                    <p>Услышав имя Хани, Гриша во всём сознался: он просто не удержался перед запахом сосисок! Как поступит детектив Эмилька?</p>
+                    <button style={btnStyle} onClick={() => goTo('ch2_06a_grisha_hanya', { ch2Choice: 'hanya' })}>Строго по закону: рассказать обо всём Хане</button>
+                    <button style={btnStyle} onClick={() => goTo('ch2_06b_grisha_elvis', { ch2Choice: 'elvis' })}>По справедливости: заставить извиниться перед Элвисом</button>
+                    <button style={btnStyle} onClick={() => goTo('ch2_06c_grisha_secret', { ch2Choice: 'grisha' })}>По доброте: простить Гришу и сохранить секрет</button>
+                  </div>
+                )}
+
+                {(currentNode === 'ch2_06a_grisha_hanya' || currentNode === 'ch2_06b_grisha_elvis' || currentNode === 'ch2_06c_grisha_secret') && (
+                  <div>
+                    <h3>Дело о перевёрнутом гриле закрыто!</h3>
+                    <p>Справедливость восторжествовала, но у ворот гасиенды вдруг тормозит ретро-автомобиль...</p>
+                    <button style={btnStyle} onClick={() => goTo('ch2_07_oscar_arrival')}>Посмотреть, кто приехал (Финал Главы 2)</button>
+                  </div>
+                )}
+
+                {currentNode === 'ch2_07_oscar_arrival' && (
+                  <div>
+                    <h3>Клиффхэнгер: Прибытие Дона Оскара</h3>
+                    <p>На территории гасиенды появляется опасный гость — гангстер Оскар. Переходим в Главу 3!</p>
+                    <button style={btnStyle} onClick={() => goTo('3.1A')}>Перейти к Главе 3 →</button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+const btnStyle = {
+  display: 'block',
+  width: '100%',
+  padding: '12px 15px',
+  margin: '8px 0',
+  background: '#5a3d28',
+  color: '#fff',
+  border: 'none',
+  borderRadius: '6px',
+  cursor: 'pointer',
+  fontSize: '15px',
+  textAlign: 'left',
+};
+
+const miniBtn = {
+  padding: '6px 10px',
+  background: '#fff',
+  color: '#5a3d28',
+  border: '1px solid #5a3d28',
+  borderRadius: '6px',
+  cursor: 'pointer',
+  fontSize: '13px',
+};
